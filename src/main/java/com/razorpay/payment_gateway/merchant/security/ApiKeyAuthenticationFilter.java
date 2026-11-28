@@ -1,6 +1,9 @@
 package com.razorpay.payment_gateway.merchant.security;
 
+import com.razorpay.payment_gateway.common.exception.RateLimitException;
 import com.razorpay.payment_gateway.common.exception.ResourceNotFoundException;
+import com.razorpay.payment_gateway.common.ratelimit.RateLimitResult;
+import com.razorpay.payment_gateway.common.ratelimit.RateLimiter;
 import com.razorpay.payment_gateway.merchant.cache.ApiKeyCache;
 import com.razorpay.payment_gateway.merchant.cache.ApiKeyCacheEntry;
 import com.razorpay.payment_gateway.merchant.entity.ApiKey;
@@ -14,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -36,6 +40,14 @@ import java.util.List;
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
+//    app:
+//    rate-limit:
+//    method: fixed
+//    use-case:
+//    api-key:
+//    request-per-minute: 2
+    @Value("app.rate-limit.use-case.api-key.request-per-minute:60")
+    int requestPerMinute;
 
     static String BASIC_PREFIX = "Basic ";
     ApiKeyRepository apiKeyRepository;
@@ -43,6 +55,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     MerchantContext merchantContext;
     HandlerExceptionResolver handlerExceptionResolver;
     ApiKeyCache apiKeyCache;
+
+    RateLimiter rateLimiter;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -72,6 +86,16 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             if (apiKeyEntry != null && apiKeyEntry.enabled() && !secretMatches(rawSecret, apiKeyEntry)) {
                 throw new BadRequestException("Invalid or missing api key");
             }
+
+            RateLimitResult rateLimitResult = rateLimiter.check("apikey"+keyId, requestPerMinute, 60);
+
+            if (!rateLimitResult.isAllowed()) {
+                log.warn("Too many request keyId {}", keyId);
+                throw new RateLimitException("Too many request", rateLimitResult.retryAfterSecond());
+            }
+
+            response.setHeader("X-RateLimit-Limit", String.valueOf(requestPerMinute));
+            response.setHeader("X-RateLimit-remaining", String.valueOf(rateLimitResult.remaining()));
 
             var auth = new UsernamePasswordAuthenticationToken(keyId, null,
                     List.of(new SimpleGrantedAuthority("API_KEY"))

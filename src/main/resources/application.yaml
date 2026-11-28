@@ -54,3 +54,20 @@ payment:
 jwt:
   secret-key: ${JWT_SECRET:qwertyuioplkjhgfdsazxcvbnm}
   expiration: {JWT_EXPIRATION:100*60}
+
+app:
+  rate-limit:
+    method: fixed
+    use-case:
+      api-key:
+        request-per-minute: 2
+
+
+
+
+
+
+
+
+
+

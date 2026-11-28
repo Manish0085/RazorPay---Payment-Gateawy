@@ -10,6 +10,12 @@ spring:
     username: ${DB_USER:manish13}
     password: ${DB_PASSWORD:manish13}
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_USERNAME:6379}
+      password: ${REDIS_PASSWORD:}
+
   jpa:
     hibernate:
       ddl-auto: update

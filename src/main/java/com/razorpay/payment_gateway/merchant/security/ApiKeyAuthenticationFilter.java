@@ -1,5 +1,8 @@
 package com.razorpay.payment_gateway.merchant.security;
 
+import com.razorpay.payment_gateway.common.exception.ResourceNotFoundException;
+import com.razorpay.payment_gateway.merchant.cache.ApiKeyCache;
+import com.razorpay.payment_gateway.merchant.cache.ApiKeyCacheEntry;
 import com.razorpay.payment_gateway.merchant.entity.ApiKey;
 import com.razorpay.payment_gateway.merchant.repository.ApiKeyRepository;
 import jakarta.servlet.FilterChain;
@@ -39,6 +42,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder();
     MerchantContext merchantContext;
     HandlerExceptionResolver handlerExceptionResolver;
+    ApiKeyCache apiKeyCache;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -59,11 +63,13 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             String keyId = credentials[0];
             String rawSecret = credentials[1];
 
+            ApiKeyCacheEntry apiKeyEntry = apiKeyCache.get(keyId)
+                    .orElseGet(() -> loadAndCache(keyId));
 
-            ApiKey apiKey = apiKeyRepository.findByKeyId(keyId)
-                    .orElseThrow(() -> new BadCredentialsException("Invalid or missing apikey"));
+//            ApiKey apiKey = apiKeyRepository.findByKeyId(keyId)
+//                    .orElseThrow(() -> new BadCredentialsException("Invalid or missing apikey"));
 
-            if (!apiKey.isEnabled() && !secretMatches(rawSecret, apiKey)) {
+            if (apiKeyEntry != null && apiKeyEntry.enabled() && !secretMatches(rawSecret, apiKeyEntry)) {
                 throw new BadRequestException("Invalid or missing api key");
             }
 
@@ -72,8 +78,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             );
             SecurityContextHolder.getContext().setAuthentication(auth);
 
-            merchantContext.setMerchantId(apiKey.getMerchant().getId());
-            merchantContext.setKeyId(apiKey.getKeyId());
+            merchantContext.setMerchantId(apiKeyEntry.merchantId());
+            merchantContext.setKeyId(apiKeyEntry.keyId());
 
             filterChain.doFilter(request, response);
         } catch (Exception e) {
@@ -81,17 +87,31 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean secretMatches(String rawSecret, ApiKey apiKey) {
-        if (BCRYPT.matches(rawSecret, apiKey.getKeySecretHash())){
+    private ApiKeyCacheEntry loadAndCache(String kayId) {
+        ApiKey apiKey = apiKeyRepository.findByKeyId(kayId).orElse(null);
+        if (apiKey == null) return null;
+
+        ApiKeyCacheEntry entry = new ApiKeyCacheEntry(
+                apiKey.getKeyId(), apiKey.getKeySecretHash(),
+                apiKey.getPreviousKeySecretHash(), apiKey.getGracePeriodExpiresAt(),
+                apiKey.getMerchant().getId(), apiKey.getEnvironment(),
+                apiKey.isEnabled()
+        );
+
+        apiKeyCache.put(kayId, entry);
+        return entry;
+    }
+
+
+    private boolean secretMatches(String rawSecret, ApiKeyCacheEntry apiKey) {
+        if (BCRYPT.matches(rawSecret, apiKey.keySecretHash())){
             return true;
         }
 
-        boolean isInGracePeriod = apiKey.getGracePeriodExpiresAt() != null &&
-                Instant.now().isBefore(apiKey.getGracePeriodExpiresAt());
 
-        return isInGracePeriod &&
-                apiKey.getPreviousKeySecretHash() != null
-                && BCRYPT.matches(rawSecret, apiKey.getPreviousKeySecretHash());
+        return apiKey.isGracePeriodExpiresAt() &&
+                apiKey.previousKeySecretHash() != null
+                && BCRYPT.matches(rawSecret, apiKey.previousKeySecretHash());
     }
 
     private String[] decode(String header) {

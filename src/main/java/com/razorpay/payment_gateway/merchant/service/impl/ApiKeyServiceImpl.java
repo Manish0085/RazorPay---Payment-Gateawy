@@ -2,6 +2,7 @@ package com.razorpay.payment_gateway.merchant.service.impl;
 
 import com.razorpay.payment_gateway.common.exception.ResourceNotFoundException;
 import com.razorpay.payment_gateway.common.util.RandomizerUtil;
+import com.razorpay.payment_gateway.merchant.cache.ApiKeyCache;
 import com.razorpay.payment_gateway.merchant.dto.request.CreateApiKeyRequest;
 import com.razorpay.payment_gateway.merchant.dto.response.ApiKeyCreateResponse;
 import com.razorpay.payment_gateway.merchant.dto.response.ApiKeyResponse;
@@ -34,6 +35,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     MerchantRepository merchantRepository;
     ApiKeyMapper apiKeyMapper;
     BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder();
+    ApiKeyCache apiKeyCache;
 
     @Override
     @Transactional
@@ -76,6 +78,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
         apiKey.setEnabled(false);
         apiKeyRepository.save(apiKey);
+        apiKeyCache.evict(apiKey.getKeyId());
     }
 
     @Override
@@ -92,6 +95,8 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         apiKey.setRotatedAt(Instant.now());
         apiKey.setGracePeriodExpiresAt(Instant.now().plusSeconds(86400));
         apiKeyRepository.save(apiKey);
+
+        apiKeyCache.evict(apiKey.getKeyId());
         return new ApiKeyCreateResponse(apiKey.getId(),
                 apiKey.getKeyId(),
                 newRawSecret,

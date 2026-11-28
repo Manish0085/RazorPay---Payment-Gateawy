@@ -90,6 +90,9 @@ public class ApiKey extends BaseEntity {
 
 
 
+    public boolean isGracePeriodExpiresAt() {
+        return gracePeriodExpiresAt != null && Instant.now().isBefore(getGracePeriodExpiresAt());
+    }
 //    @AssertTrue(message = "gracePeriodExpiresAt requires rotatedAt and must be after it")
 //    private boolean isGracePeriodValid() {
 //        if (gracePeriodExpiresAt == null) return true;

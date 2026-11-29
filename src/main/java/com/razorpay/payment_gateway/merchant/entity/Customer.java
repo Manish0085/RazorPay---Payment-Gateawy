@@ -59,7 +59,7 @@ public class Customer extends BaseEntity {
     /** Phone number: digits with optional leading '+' (7-15 digits). */
     @Pattern(regexp = "^\\+?[0-9]{7,15}$")
     @Column(name = "contact_number", length = 16)
-    String contactNumber;
+    String phone;
 
     /** Soft-delete marker. Null means the customer is active. */
     @Column(name = "deleted_at")
@@ -74,9 +74,9 @@ public class Customer extends BaseEntity {
             email = email.trim().toLowerCase();
             if (email.isEmpty()) email = null;
         }
-        if (contactNumber != null) {
-            contactNumber = contactNumber.trim();
-            if (contactNumber.isEmpty()) contactNumber = null;
+        if (phone != null) {
+            phone = phone.trim();
+            if (phone.isEmpty()) phone = null;
         }
     }
 }

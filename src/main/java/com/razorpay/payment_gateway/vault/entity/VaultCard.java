@@ -90,6 +90,7 @@ public class VaultCard extends BaseEntity {
 
     @NotNull
     @Column(nullable = false, updatable = false, length = 20)
+    @Enumerated(EnumType.STRING)
     CardBrand brand;
 
     /** 1-12. */

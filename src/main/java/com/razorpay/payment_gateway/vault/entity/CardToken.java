@@ -36,8 +36,7 @@ public class CardToken extends BaseEntity {
     @JoinColumn(name = "vault_card_id", nullable = false)
     VaultCard vaultCard;
 
-    @NotNull
-    @Column(nullable = false)
+
     UUID customer;
 
     Instant revokeAt;

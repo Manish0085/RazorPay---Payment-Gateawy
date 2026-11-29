@@ -4,6 +4,7 @@ import com.razorpay.payment_gateway.common.enums.OrderStatus;
 import com.razorpay.payment_gateway.common.exception.BusinessRuleViolationException;
 import com.razorpay.payment_gateway.common.exception.DuplicateResourceException;
 import com.razorpay.payment_gateway.common.exception.ResourceNotFoundException;
+import com.razorpay.payment_gateway.merchant.service.CustomerService;
 import com.razorpay.payment_gateway.payment.dto.request.CreateOrderRequest;
 import com.razorpay.payment_gateway.payment.dto.response.OrderResponse;
 import com.razorpay.payment_gateway.payment.dto.response.PaymentResponse;
@@ -39,6 +40,7 @@ public class OrderServiceImpl implements OrderService {
     PaymentRepository paymentRepository;
 
     PaymentMapper paymentMapper;
+    CustomerService customerService;
 
     @Value("${payment.order.default-order-expiry-seconds:1800}")
     private final int defaultOrderExpirySeconds;
@@ -48,11 +50,20 @@ public class OrderServiceImpl implements OrderService {
             throw new DuplicateResourceException("ORDER_RECEIPT_DUPLICATE", "Order with receipt already exists " + request.receipt());
         }
 
+        UUID customerId = null;
+        if (request.customer() != null) {
+            customerId = customerService.findOrCreate(
+                    merchantId, request.customer().email(),
+                    request.customer().name(), request.customer().phone()
+            );
+        }
+
         OrderRecord order = OrderRecord.builder()
                 .receipt(request.receipt())
                 .amount(request.money())
                 .notes(request.notes())
                 .merchantId(merchantId)
+                .customerId(customerId)
                 .orderStatus(OrderStatus.CREATED)
                 .expiresAt(request.expiresAt() != null? request.expiresAt(): Instant.now().plusSeconds(defaultOrderExpirySeconds))
                 .build();

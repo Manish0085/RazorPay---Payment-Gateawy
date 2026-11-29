@@ -52,8 +52,12 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional
     public PaymentResponse initiate(UUID merchantId, PaymentInitRequest request){
-        OrderRecord order = orderRepository.findByIdAndMerchantId(request.orderId(), merchantId)
+//        OrderRecord order = orderRepository.findByIdAndMerchantId(request.orderId(), merchantId)
+//                .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order with id " + request.orderId() + " not found"));
+
+        OrderRecord order = orderRepository.findByIdAndMerchantIdForUpdate(request.orderId(), merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order with id " + request.orderId() + " not found"));
+
 
         if (order.getOrderStatus() != OrderStatus.CREATED && order.getOrderStatus() != OrderStatus.ATTEMPTED) {
             throw new BusinessRuleViolationException("INVALID_ORDER_STATE", "Cannot initiate payment for order status " + order.getOrderStatus());
@@ -116,11 +120,13 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-
+    @Transactional
     public PaymentResponse capture(UUID merchantId, UUID paymentId) {
 
-        Payment payment  = paymentRepository.findByIdAndMerchantId(paymentId, merchantId)
-                .orElseThrow(()-> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment not found with id: " + paymentId));
+//        Payment payment  = paymentRepository.findByIdAndMerchantId(paymentId, merchantId)
+//                .orElseThrow(()-> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment not found with id: " + paymentId));
+        Payment payment  = paymentRepository.findByIdAndMerchantIdForUpdate(paymentId, merchantId)
+                        .orElseThrow(()-> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment not found with id: " + paymentId));
 
 
         paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_REQUEST);
@@ -147,7 +153,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional
     public void resolveAuthorization(UUID paymentId, boolean approve, String bankRef, String errorCode, String errorDescription) {
-        Payment payment = paymentRepository.findById(paymentId)
+//        Payment payment = paymentRepository.findById(paymentId)
+//                .orElseThrow(() -> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment with Id " + paymentId + " not found"));
+
+        Payment payment = paymentRepository.findByIdForUpdate(paymentId)
                 .orElseThrow(() -> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment with Id " + paymentId + " not found"));
 
         if (payment.getPaymentStatus() != PaymentStatus.AUTHORIZING) {

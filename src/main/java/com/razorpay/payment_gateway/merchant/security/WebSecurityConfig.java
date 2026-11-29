@@ -1,5 +1,6 @@
 package com.razorpay.payment_gateway.merchant.security;
 
+import com.razorpay.payment_gateway.common.idempotency.IdempotencyFilter;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -32,6 +33,7 @@ public class WebSecurityConfig {
 
     JwtAuthenticationFilter jwtAuthenticationFilter;
     ApiKeyAuthenticationFilter apiKeyAuthenticationFilter;
+    IdempotencyFilter idempotencyFilter;
 
     @Bean
     @Order(1)
@@ -46,6 +48,7 @@ public class WebSecurityConfig {
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(idempotencyFilter, JwtAuthenticationFilter.class)
                 .build();
     }
 
@@ -61,6 +64,7 @@ public class WebSecurityConfig {
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(apiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(idempotencyFilter, ApiKeyAuthenticationFilter.class)
                 .build();
     }
 

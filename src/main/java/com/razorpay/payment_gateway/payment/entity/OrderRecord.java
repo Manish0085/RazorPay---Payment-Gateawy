@@ -51,6 +51,10 @@ public class OrderRecord extends BaseEntity {
     @Column(name = "merchant_id", nullable = false, updatable = false)
     UUID merchantId;
 
+    @NotNull
+    @Column(name = "merchant_id")
+    UUID customerId;
+
     /** Order amount in minor units plus ISO-4217 currency. Immutable. */
     @Valid
     @NotNull

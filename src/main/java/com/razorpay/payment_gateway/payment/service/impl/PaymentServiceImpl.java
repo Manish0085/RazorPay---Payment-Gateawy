@@ -1,5 +1,6 @@
 package com.razorpay.payment_gateway.payment.service.impl;
 
+import com.razorpay.payment_gateway.common.enums.EventAggregateType;
 import com.razorpay.payment_gateway.common.enums.OrderStatus;
 import com.razorpay.payment_gateway.common.enums.PaymentEvent;
 import com.razorpay.payment_gateway.common.enums.PaymentStatus;
@@ -14,6 +15,7 @@ import com.razorpay.payment_gateway.payment.gateway.PaymentGatewayRouter;
 import com.razorpay.payment_gateway.payment.gateway.dto.PaymentRequest;
 import com.razorpay.payment_gateway.payment.gateway.dto.PaymentResult;
 import com.razorpay.payment_gateway.payment.mapper.PaymentMapper;
+import com.razorpay.payment_gateway.payment.outbox.OutboxEventPublisher;
 import com.razorpay.payment_gateway.payment.repository.OrderRepository;
 import com.razorpay.payment_gateway.payment.repository.PaymentRepository;
 import com.razorpay.payment_gateway.payment.service.PaymentService;
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -47,6 +50,8 @@ public class PaymentServiceImpl implements PaymentService {
     PaymentTransitionService paymentTransitionService;
 
     PaymentGatewayRouter paymentGatewayRouter;
+
+    OutboxEventPublisher eventPublisher;
 
 
     @Override
@@ -91,14 +96,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentTransitionService.apply(payment, PaymentEvent.AUTHORIZE_ATTEMPT);
         PaymentResult result = gatewayRouter.initiate(paymentRequest);
 
-//
-//        if (result instanceof PaymentResult.Pending) {
-//            payment.setProcessorReference(payment.getProcessorReference());
-//        } else if (result instanceof PaymentResult.Failure failure) {
-//            payment.setPaymentStatus(PaymentStatus.FAILED);
-//            payment.setErrorCode(failure.errorCode());
-//            payment.setErrorDescription(failure.description());
-//        }
+
         switch (request) {
             case PaymentResult.Pending pending -> payment.setProcessorReference(pending.registrationRef());
             case PaymentResult.Failure failure -> {
@@ -116,6 +114,16 @@ public class PaymentServiceImpl implements PaymentService {
         orderRepository.save(order);
 
         // TODO: send an outbox (kafka event)
+        eventPublisher.publish(EventAggregateType.PAYMENT, payment.getId(),"PAYMENT_CREATED",
+                Map.of("orderId", order.getId().toString(),
+                        "paymentId", payment.getId().toString(),
+                        "merchantId", merchantId.toString(),
+                        "paymentStatus", payment.getPaymentStatus().name(),
+                        "amountUnits", payment.getAmount(),
+                        "amountCurrency", payment.getAmount().getCurrency(),
+                        "paymentMethod", payment.getMethod())
+        );
+
         return paymentMapper.toResponse(payment);
     }
 
@@ -146,6 +154,16 @@ public class PaymentServiceImpl implements PaymentService {
 
         payment = paymentRepository.save(payment);
         // TODO: send an outbox (kafka event)
+
+        eventPublisher.publish(EventAggregateType.PAYMENT, payment.getId(),"PAYMENT_STATUS_CHANGED",
+                Map.of("orderId", payment.getOrder().getId().toString(),
+                        "paymentId", payment.getId().toString(),
+                        "merchantId", merchantId.toString(),
+                        "paymentStatus", payment.getPaymentStatus().name(),
+                        "amountUnits", payment.getAmount(),
+                        "amountCurrency", payment.getAmount().getCurrency(),
+                        "paymentMethod", payment.getMethod())
+        );
 
         return paymentMapper.toResponse(payment);
     }
@@ -193,5 +211,16 @@ public class PaymentServiceImpl implements PaymentService {
         orderRepository.save(orderRecord);
 
         // TODO: send an outbox (kafka event)
+        eventPublisher.publish(EventAggregateType.PAYMENT, payment.getId(),"PAYMENT_STATUS_CHANGED",
+                Map.of("orderId", payment.getOrder().getId().toString(),
+                        "paymentId", payment.getId().toString(),
+                        "merchantId", payment.getMerchantId().toString(),
+                        "paymentStatus", payment.getPaymentStatus().name(),
+                        "amountUnits", payment.getAmount(),
+                        "amountCurrency", payment.getAmount().getCurrency(),
+                        "paymentMethod", payment.getMethod())
+        );
+
+
     }
 }

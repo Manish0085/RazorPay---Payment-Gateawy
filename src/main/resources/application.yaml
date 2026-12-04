@@ -87,10 +87,10 @@ app:
 
   kafka:
     topics:
-      payment: payments.events
-      order: orders.events
-      refund: refund.events
-      settlement: settlement.events
+      payments: payments.events
+      orders: orders.events
+      refunds: refunds.events
+      settlements: settlements.events
 
 
 

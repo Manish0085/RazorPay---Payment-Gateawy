@@ -91,6 +91,10 @@ app:
       orders: orders.events
       refunds: refunds.events
       settlements: settlements.events
+  webhook:
+    delivery:
+      redis-key: "webhook-retry"
+      poll-batch-size: 100
 
 
 

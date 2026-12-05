@@ -81,5 +81,18 @@ public class MerchantWebhookConfig extends BaseEntity {
     @Builder.Default
     boolean enabled = true;
 
+    public boolean isSubscribedTo(String eventType) {
+        if (eventType == null || eventType.isBlank()) {
+            return true;
+        }
+
+        for (String type: eventType.split(",")) {
+            String trimmed = type.trim();
+            if (trimmed.equalsIgnoreCase("ALL") || trimmed.equalsIgnoreCase(eventType))
+                return true;
+        }
+        return false;
+    }
+
 
 }

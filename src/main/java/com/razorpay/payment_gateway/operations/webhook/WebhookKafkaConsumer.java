@@ -12,9 +12,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.dao.DataAccessException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 import java.time.Instant;
 import java.util.List;
@@ -32,6 +34,7 @@ public class WebhookKafkaConsumer {
     private final SignerUtil signerUtil;
     private final WebhookEventRepository webhookEventRepository;
     private final WebhookRetryQueue retryQueue;
+    private final WebhookDlqRecord dlqRecord;
 
     @KafkaListener(topics = {
             "${app.kafka.topics.payments:payments.events}",
@@ -91,9 +94,14 @@ public class WebhookKafkaConsumer {
 
             ack.acknowledge();
         }
-        catch (Exception e) {
-            log.error("Webhook consumer failed to process the record, offset: {}", record.offset());
+        catch (DataAccessException | CannotCreateTransactionException e) {
+            log.error("Webhook consumer failed due to DB down, Could not process the record, offset: {}", record.offset());
+
             // TODO: check exception for acknowledging
+        } catch (Exception logicError) {
+            log.error("Webhook consumer failed due to logical error, Could not process the record, offset: {}", logicError.getMessage() );
+            dlqRecord.recordConsumerFailed(record, logicError.getMessage());
+            ack.acknowledge();
         }
     }
 }

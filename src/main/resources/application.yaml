@@ -26,6 +26,8 @@ spring:
         format-sql: true
 
   kafka:
+    listener:
+      ack-mode: MANUAL
     bootstrap-servers: ${KAFKA_BROKERS:localhost:29092}
     producer:
       acks: all
@@ -73,6 +75,9 @@ payment:
         max-delay-seconds: 3
         success-rate: 95
 
+thread:
+  virtual:
+    enabled: true
 
 jwt:
   secret-key: ${JWT_SECRET:qwertyuioplkjhgfdsazxcvbnm}

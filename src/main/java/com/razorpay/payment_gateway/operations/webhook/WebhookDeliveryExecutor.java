@@ -29,6 +29,7 @@ public class WebhookDeliveryExecutor {
     private final WebhookEventRepository webhookEventRepository;
     private final WebhookRetryQueue webhookRetryQueue;
     private final RestClient restClient;
+    private final WebhookDlqRecord webhookDlqRecord;
 
     @Value("${webhook.delivery.signature-header:X-Razorpay-Signature}")
     private String signatureHeader;
@@ -88,9 +89,9 @@ public class WebhookDeliveryExecutor {
     private void handleAttemptFailed(WebhookEvent event, String error) {
         event.setLastResponseBody(error);
         if (event.getAttempts() >= MAX_ATTEMPTS) {
-            event.setStatus(WebhookEventStatus.DEAD);
-
             // dlq recordings
+            event.setStatus(WebhookEventStatus.DEAD);
+            webhookDlqRecord.recordAfterAttemptExhausted(event, error);
             return;
         }
 

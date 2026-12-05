@@ -76,6 +76,7 @@ public class WebhookDeliveryExecutor {
                 event.setStatus(WebhookEventStatus.DELIVERED);
                 event.setDeliveredAt(Instant.now());
                 webhookEventRepository.save(event);
+                log.info("Successfully called the merchant for webhook evenId: {}", webhookEventId);
                 return;
             }
 
@@ -83,6 +84,7 @@ public class WebhookDeliveryExecutor {
         } catch (RestClientException e) {
             event.setLastResponseBody(e.getMessage());
             handleAttemptFailed(event, e.getMessage());
+            log.error("Got RestClientException: ", e.getMessage());
         }
     }
 
@@ -102,6 +104,7 @@ public class WebhookDeliveryExecutor {
         webhookEventRepository.save(event);
 
         webhookRetryQueue.enqueue(event.getId(), nextRetryAt);
+        log.error("Handling attempt failed for webhook event {} with attempts: {}, NextRetryAt: {}", event.getId(), event.getAttempts(), event.getNextRetryAt());
     }
 
 }

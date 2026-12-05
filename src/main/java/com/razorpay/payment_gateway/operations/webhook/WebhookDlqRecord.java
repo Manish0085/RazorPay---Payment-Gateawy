@@ -25,6 +25,7 @@ public class WebhookDlqRecord {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordAfterAttemptExhausted(WebhookEvent event, String finalError)  {
+        log.debug("Recording the dlq event with webhookEventId: {}", event.getId());
         event.setStatus(WebhookEventStatus.DEAD);
         webhookEventRepository.save(event);
 
@@ -39,6 +40,8 @@ public class WebhookDlqRecord {
     }
 
     public void recordConsumerFailed(ConsumerRecord<String, Map<String, Object>> record, String error) {
+
+
         Map<String, Object> envelope = record.value();
 
         UUID merchantId = null;
@@ -49,6 +52,8 @@ public class WebhookDlqRecord {
                 merchantId = UUID.fromString(merchantIdRaw.toString());
             }
         } catch (Exception ignore) {}
+
+        log.debug("Recording the dlq because consumer failed event with merchantId: {}", merchantId);
 
         DlqEvent dlqEvent = DlqEvent.builder()
                 .webhookEvent(null)

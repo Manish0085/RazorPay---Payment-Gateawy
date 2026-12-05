@@ -90,6 +90,7 @@ public class WebhookKafkaConsumer {
                 // redisQueue.enqueue(webhook.getId());
                 retryQueue.enqueue(event.getId(),
                         event.getNextRetryAt());
+                log.info("Created a webhook event with id: {}", event.getId());
             }
 
             ack.acknowledge();

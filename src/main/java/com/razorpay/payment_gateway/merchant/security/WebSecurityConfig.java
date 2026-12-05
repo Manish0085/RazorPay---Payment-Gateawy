@@ -24,7 +24,7 @@ public class WebSecurityConfig {
 
 
     static String[] JWT_ROUTES = {
-            "/v1/auth/**", "/v1/merchants/**", "/v1/admin/**", "/actuator/**"
+            "/v1/auth/**", "/v1/merchants/**", "/v1/admin/**", "/actuator/**", "/webhook/**"
     };
 
     static String[] API_KEY_ROUTES = {
@@ -44,7 +44,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v1/auth/signup", "/v1/auth/login").permitAll()
+                        .requestMatchers("/v1/auth/signup", "/v1/auth/login","/webhook/**").permitAll()
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

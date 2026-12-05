@@ -23,6 +23,7 @@ public class WebhookDeliveryScheduler {
 
     private final WebhookRetryQueue retryQueue;
     private final WebhookEventRepository eventRepository;
+    private final WebhookDeliveryExecutor webhookDeliveryExecutor;
 
     @Value("${app.webhook.delivery.oll-batch-size:100}")
     private int batchSize;
@@ -34,6 +35,7 @@ public class WebhookDeliveryScheduler {
 
         for (UUID webhookEventId: due) {
             // executor.deliver(webhookEventId);
+            webhookDeliveryExecutor.delivery(webhookEventId);
 
         }
     }

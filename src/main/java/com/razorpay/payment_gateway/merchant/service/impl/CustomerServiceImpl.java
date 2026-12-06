@@ -1,10 +1,11 @@
-package com.razorpay.payment_gateway.merchant.service;
+package com.razorpay.payment_gateway.merchant.service.impl;
 
 import com.razorpay.payment_gateway.common.exception.ResourceNotFoundException;
 import com.razorpay.payment_gateway.merchant.entity.Customer;
 import com.razorpay.payment_gateway.merchant.entity.Merchant;
 import com.razorpay.payment_gateway.merchant.repository.CustomerRepository;
 import com.razorpay.payment_gateway.merchant.repository.MerchantRepository;
+import com.razorpay.payment_gateway.merchant.service.CustomerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class CustomerDServiceImpl implements CustomerService{
+public class CustomerServiceImpl implements CustomerService {
 
 
     private final CustomerRepository customerRepository;

@@ -50,6 +50,9 @@ spring:
         spring.json.use.type.headers: false
         spring.json.value.default.type: java.util.LinkedHashMap
 
+  threads:
+    virtual:
+      enabled: true
 vault:
   master-key: ${VAULT_MASTER_KEY:qwertyuioplkjhgfdsazxcvbnm}
 
@@ -75,9 +78,7 @@ payment:
         max-delay-seconds: 3
         success-rate: 95
 
-thread:
-  virtual:
-    enabled: true
+
 
 jwt:
   secret-key: ${JWT_SECRET:qwertyuioplkjhgfdsazxcvbnm}

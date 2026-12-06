@@ -1,16 +1,14 @@
 package com.razorpay.payment_gateway.operations.webhook;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.razorpay.payment_gateway.common.dto.WebhookTarget;
 import com.razorpay.payment_gateway.common.enums.WebhookEventStatus;
 import com.razorpay.payment_gateway.common.util.SignerUtil;
-import com.razorpay.payment_gateway.merchant.api.MerchantWebhookApi;
+import com.razorpay.payment_gateway.merchant.api.MerchantLookupService;
 import com.razorpay.payment_gateway.operations.entity.WebhookEvent;
 import com.razorpay.payment_gateway.operations.repository.WebhookEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.dao.DataAccessException;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -21,7 +19,6 @@ import org.springframework.transaction.CannotCreateTransactionException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 @Component
@@ -29,7 +26,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WebhookKafkaConsumer {
 
-    private final MerchantWebhookApi merchantWebhookApi;
+    private final MerchantLookupService merchantLookupService;
     private final ObjectMapper objectMapper;
     private final SignerUtil signerUtil;
     private final WebhookEventRepository webhookEventRepository;
@@ -59,7 +56,7 @@ public class WebhookKafkaConsumer {
             }
 
             UUID merchantId = UUID.fromString(merchantIdRaw.toString());
-            List<WebhookTarget> targets = merchantWebhookApi.getActiveConfigsForEvent(merchantId, eventType);
+            List<WebhookTarget> targets = merchantLookupService.getActiveConfigsForEvent(merchantId, eventType);
             if (targets.isEmpty()) {
                 log.info("No webhook target was found, skipping event: {}", eventType);
                 ack.acknowledge();

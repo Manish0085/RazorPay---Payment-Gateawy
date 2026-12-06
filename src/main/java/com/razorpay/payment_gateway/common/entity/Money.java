@@ -30,7 +30,7 @@ public class Money {
         this.currency = currency;
     }
 
-    private static Money of(long amountUnits, String currency) {
+    public static Money of(long amountUnits, String currency) {
         return new Money(amountUnits, currency);
     }
 

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.Stack;
 import java.util.UUID;
 
 @Component
@@ -63,5 +64,7 @@ public class WebhookDlqRecord {
                 .build();
 
         dlqEventRepository.save(dlqEvent);
+
     }
+
 }

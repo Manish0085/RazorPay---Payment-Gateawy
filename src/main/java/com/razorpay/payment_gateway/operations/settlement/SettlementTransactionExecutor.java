@@ -3,6 +3,9 @@ package com.razorpay.payment_gateway.operations.settlement;
 import com.razorpay.payment_gateway.common.entity.Money;
 import com.razorpay.payment_gateway.common.enums.SettlementStatus;
 import com.razorpay.payment_gateway.operations.entity.Settlement;
+import com.razorpay.payment_gateway.operations.entity.SettlementPayment;
+import com.razorpay.payment_gateway.operations.entity.SettlementPaymentId;
+import com.razorpay.payment_gateway.operations.repository.SettlementPaymentRepository;
 import com.razorpay.payment_gateway.operations.repository.SettlementRepository;
 import com.razorpay.payment_gateway.payment.api.PaymentLookupService;
 import com.razorpay.payment_gateway.payment.entity.Payment;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,6 +29,7 @@ public class SettlementTransactionExecutor {
 
     private final PaymentLookupService paymentLookupService;
     private final SettlementRepository settlementRepository;
+    private final SettlementPaymentRepository settlementPaymentRepository;
 
     @Transactional
     public void processForMerchant(UUID merchantId, Instant settlementDate) {
@@ -53,5 +58,18 @@ public class SettlementTransactionExecutor {
                 .build();
 
         settlementRepository.save(settlement);
+
+        List<SettlementPayment> links = new ArrayList<>();
+
+        for (Payment payment: unsettledPayments) {
+            links.add(SettlementPayment.builder()
+                            .id(new SettlementPaymentId(settlement.getId(), payment.getId()))
+                            .settlement(settlement)
+                    .build()
+            );
+        }
+
+        settlementPaymentRepository.saveAll(links);
+
     }
 }

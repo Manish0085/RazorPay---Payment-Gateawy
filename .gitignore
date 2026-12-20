@@ -1,33 +1,119 @@
-HELP.md
+# ==============================
+# Environment & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials/
+
+# ==============================
+# Java & Maven
+# ==============================
 target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Maven Wrapper (keep wrapper files)
+# mvnw
+# mvnw.cmd
+# .mvn/wrapper/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# ==============================
+# Spring Boot
+# ==============================
+application-local.yml
+application-local.yaml
+application-dev.yml
+application-dev.yaml
+application-prod-local.yml
+application-prod-local.yaml
+
+# ==============================
+# IntelliJ IDEA
+# ==============================
+.idea/
 *.iml
-*.ipr
+out/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# ==============================
+# Eclipse / STS
+# ==============================
+.project
+.classpath
+.settings/
 
-### VS Code ###
+# ==============================
+# VS Code
+# ==============================
 .vscode/
+
+# ==============================
+# OS Files
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Docker
+# ==============================
+docker-compose.override.yml
+.docker/
+
+# ==============================
+# Node / React
+# ==============================
+node_modules/
+dist/
+build/
+coverage/
+.npm/
+.eslintcache
+.vite/
+
+# ==============================
+# Testing
+# ==============================
+test-results/
+surefire-reports/
+*.exec
+
+# ==============================
+# Database / Storage
+# ==============================
+*.sqlite
+*.sqlite3
+*.db
+data/
+pgdata/
+minio-data/
+
+# ==============================
+# Temporary Files
+# ==============================
+tmp/
+temp/
+*.tmp
+*.swp
+*.bak
+*.orig
+
+# ==============================
+# Terraform (if applicable)
+# ==============================
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars

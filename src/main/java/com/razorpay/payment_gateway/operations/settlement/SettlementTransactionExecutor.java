@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 import java.util.UUID;
 
 @Component
@@ -70,6 +71,6 @@ public class SettlementTransactionExecutor {
         }
 
         settlementPaymentRepository.saveAll(links);
-
     }
+
 }

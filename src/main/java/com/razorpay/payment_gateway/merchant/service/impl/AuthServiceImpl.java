@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Slf4j
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
-public class AuthServiceImpl implements AuthService {
+public class  AuthServiceImpl implements AuthService {
 
     AppUserRepository appUserRepository;
     MerchantRepository merchantRepository;

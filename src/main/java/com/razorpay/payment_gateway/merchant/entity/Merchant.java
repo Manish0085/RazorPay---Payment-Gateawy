@@ -7,10 +7,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -69,12 +66,12 @@ public class Merchant extends BaseEntity {
 
     /** Registered or trading name of the business. */
     @Size(max = 200)
-    @Column(name = "business_name", length = 200)
+    @Column(name = "business_name", length = 70)
     String businessName;
 
     /** Merchant's website; used during KYC review. */
     @Size(max = 2048)
-    @Column(name = "website_url", length = 2048)
+    @Column(name = "website_url", length = 200)
     String websiteUrl;
 
     /** Lifecycle state of the account. Defaults to PENDING_KYC. */
@@ -85,7 +82,7 @@ public class Merchant extends BaseEntity {
 
     /** 15-character GSTIN, e.g. 22AAAAA0000A1Z5. Optional; unique when present. */
     @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
-    @Column(name = "gst_id", length = 15)
+    @Column(name = "gst_id", length = 20)
     String gstId;
 
     /** 10-character PAN, e.g. ABCDE1234F. Unique when present. */

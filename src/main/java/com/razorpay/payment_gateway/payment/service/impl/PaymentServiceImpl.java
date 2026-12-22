@@ -97,7 +97,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentResult result = gatewayRouter.initiate(paymentRequest);
 
 
-        switch (request) {
+        switch (result) {
             case PaymentResult.Pending pending -> payment.setProcessorReference(pending.registrationRef());
             case PaymentResult.Failure failure -> {
 //                payment.setPaymentStatus(PaymentStatus.FAILED);

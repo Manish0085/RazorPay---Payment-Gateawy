@@ -25,6 +25,7 @@ public class OrderController {
     OrderService orderService;
     MerchantContext merchantContext;
 //    UUID merchantID = UUID.fromString(""); // TODO: replace it with MerchantContext
+
     @PostMapping
     public ResponseEntity<OrderResponse> create(@RequestBody @Valid CreateOrderRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)

@@ -51,6 +51,7 @@ public class OrderServiceImpl implements OrderService {
     @Value("${payment.order.default-order-expiry-seconds:1800}")
     private final int defaultOrderExpirySeconds;
     @Override
+
     @Transactional
     public OrderResponse create(UUID merchantId, CreateOrderRequest request) {
         if (request.receipt() != null && orderRepository.existsByMerchantIdAndReceipt(merchantId, request.receipt())) {

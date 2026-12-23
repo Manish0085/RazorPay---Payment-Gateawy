@@ -17,6 +17,7 @@ public class PaymentGatewayRouter {
 
 
     private final Map<PaymentMethod, PaymentAdapter> paymentAdapters;
+
     public PaymentResult initiate(PaymentRequest request) {
         PaymentAdapter adapter = paymentAdapters.get(request.method());
         if (adapter == null) {

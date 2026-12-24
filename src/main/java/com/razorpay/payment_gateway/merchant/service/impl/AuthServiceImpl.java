@@ -73,5 +73,6 @@ public class  AuthServiceImpl implements AuthService {
 
         String token = jwtUtil.generateAccessToken(request.email(), appUser.getMerchant().getId(), appUser.getRole().toString());
         return new LoginResponse(token);
+
     }
 }

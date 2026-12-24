@@ -15,6 +15,7 @@ import java.util.UUID;
 public class CardPaymentAdapter implements PaymentAdapter {
 
     private final VaultService vaultService;
+
     @Override
     public PaymentResult initiate(PaymentRequest request) {
 

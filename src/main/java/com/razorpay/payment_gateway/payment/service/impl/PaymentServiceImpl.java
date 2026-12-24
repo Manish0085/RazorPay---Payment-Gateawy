@@ -136,7 +136,6 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment  = paymentRepository.findByIdAndMerchantIdForUpdate(paymentId, merchantId)
                         .orElseThrow(()-> new ResourceNotFoundException("PAYMENT_NOT_FOUND", "Payment not found with id: " + paymentId));
 
-
         paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_REQUEST);
         PaymentResult result = gatewayRouter.capture(payment.getMethod(), paymentId);
 
